@@ -175,3 +175,115 @@ SIGTERM — отправляется при завершении процесс�
 Создание экземпляра BackupWatcher
 
 Вызов метода start()
+
+## 
+---
+
+```markdown
+# Модуль utils.py
+## Вспомогательные функции общего назначения
+
+```python
+from pathlib import Path
+
+def validate_path(path_str):
+    """
+    Проверяет существование пути и является ли он директорией.
+    
+    Аргументы:
+        path_str: строка с путём (может содержать ~, ., ..)
+    
+    Возвращает:
+        Path объект, если путь существует и является директорией
+        None в противном случае
+    """
+    try:
+        path = Path(path_str)
+        path = path.expanduser()
+        path = path.resolve()
+        
+        if not path.exists():
+            print(f"Error: Path '{path}' does not exist")
+            return None
+        
+        if not path.is_dir():
+            print(f"Error: '{path}' is not a directory")
+            return None
+        
+        return path
+        
+    except Exception as e:
+        print(f"Error processing path '{path_str}': {e}")
+        return None
+
+def print_banner():
+    """
+    Выводит в консоль информационный заголовок программы.
+    Содержит информацию о назначении, отслеживаемых файлах и директориях.
+    """
+    banner = """
+    ╔══════════════════════════════════════════════════╗
+    ║      AUTOMATIC LABORATORY BACKUP SYSTEM         ║
+    ║         Watchdog File Monitor Demo              ║
+    ╚══════════════════════════════════════════════════╝
+    
+    Purpose: Real-time backup of academic work files
+    
+    Tracked file types:
+      • Python (.py)       • Text (.txt, .md)
+      • Jupyter (.ipynb)   • C++ (.cpp, .h)
+    
+    Backup directory: backup/
+    Log file: backup/backup_log.txt
+    
+    Press Ctrl+C to stop monitoring
+    """
+    print(banner)
+
+def format_file_size(size_bytes):
+    """
+    Форматирует размер файла в человеко-читаемый вид.
+    
+    Аргументы:
+        size_bytes: размер в байтах
+    
+    Возвращает:
+        str: отформатированная строка с единицами измерения
+    """
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    elif size_bytes < 1024**2:
+        return f"{size_bytes/1024:.1f} KB"
+    elif size_bytes < 1024**3:
+        return f"{size_bytes/1024**2:.1f} MB"
+    else:
+        return f"{size_bytes/1024**3:.1f} GB"
+
+def ensure_directory(path):
+    """
+    Создаёт директорию, если она не существует.
+    
+    Аргументы:
+        path: путь к директории (str или Path)
+    
+    Возвращает:
+        Path объект созданной/существующей директории
+    """
+    path = Path(path)
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+def timestamp_to_str(dt=None):
+    """
+    Форматирует timestamp в строку для имени файла.
+    
+    Аргументы:
+        dt: объект datetime (по умолчанию - текущее время)
+    
+    Возвращает:
+        str: строка вида YYYY-MM-DD_HH-MM-SS
+    """
+    if dt is None:
+        from datetime import datetime
+        dt = datetime.now()
+    return dt.strftime("%Y-%m-%d_%H-%M-%S")
